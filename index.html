@@ -1,1 +1,1007 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anamnesis · The Returning City</title><style>body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 90%,#174b50,transparent 60%),#101620;color:#eff9f6;font:17px/1.7 system-ui,sans-serif;display:grid;place-items:center}main{max-width:720px;padding:40px}h1{font:clamp(50px,11vw,100px)/1 Georgia,serif;margin:20px 0;color:#c1f5e1}a{color:#a7f0d5}small{letter-spacing:.15em;color:#a7b9c6}section{border-top:1px solid #ffffff33;margin-top:30px;padding-top:20px}</style><main><small>THE EMERGENCE LAB / PROJECT 001</small><h1>Anamnesis</h1><p><em>The city that remembers on purpose.</em></p><p>Seven districts. Four values. A city shaped by the decisions of its visitors. An experimental philosophical exploration game created through human–AI collaboration with Studio by Spotify.</p><section><h2>III · The Returning City</h2><p>Checkpoint 2 introduces return visits and new dilemmas shaped by earlier choices. The standalone playable build is being prepared; this page reserves its public home.</p><a href="https://a-feraci.github.io/emergence-lab/">Read the development journal →</a></section></main></html>
+<!doctype html>
+<html lang="en" class="theme-dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anamnesis III: the returning city</title>
+<style>
+:root{
+  --bg:#0e0f12; --card:#16181d; --card2:#1d2027; --line:#2a2e37;
+  --text:#f2f3f5; --text2:#b4b9c4; --text3:#8a909c; --mint:#19e68c;
+  --m:#7ee6c4; --f:#ff5fa2; --e:#ffb15f; --w:#8aa4ff;
+  --shadow:0 0 4px rgba(0,0,0,.3), 8px 18px 20px -12px rgba(0,0,0,.6);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+body{font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-stretch:96%;font-size:16px;line-height:1.5;background:var(--bg);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:6px}
+.app{max-width:1200px;margin:0 auto;padding:24px 20px 32px}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
+h1{font-size:clamp(40px,8vw,84px);line-height:.95;letter-spacing:-.03em;font-weight:700}
+.tag{color:var(--text2);max-width:46ch;margin-top:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:8px 16px;border-radius:999px;background:var(--card2);color:var(--text);font-size:14px;font-weight:500;transition:transform .15s var(--ease),background .15s}
+.pill:hover{background:#262a33}
+.pill:active{transform:scale(.97)}
+.pill.on{background:var(--text);color:#111}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:var(--text);color:#111;font-weight:600;transition:transform .15s var(--ease),opacity .15s}
+.btn:hover{opacity:.9}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:24px}
+.stat .lbl{font-size:13px;color:var(--text3);display:flex;justify-content:space-between}
+.stat .bar{height:6px;border-radius:999px;background:var(--card2);margin-top:8px;overflow:hidden}
+.stat .bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--c);transition:width .6s var(--ease)}
+.big{font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.stage{display:grid;grid-template-columns:1fr;gap:24px}
+@media(min-width:1000px){.stage{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.mapwrap{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:8px;position:relative;overflow:hidden}
+#map{width:100%;height:auto;display:block}
+.hint{position:absolute;left:20px;bottom:14px;font-size:13px;color:var(--text3);pointer-events:none}
+.node{cursor:pointer;outline:none}
+.node .ring{transform-box:fill-box;transform-origin:center;animation:pulse 3.2s ease-in-out infinite}
+.node.visited .ring{animation:none;opacity:.5}
+.node:hover .core,.node:focus-visible .core{transform:scale(1.12)}
+.core{transform-box:fill-box;transform-origin:center;transition:transform .2s var(--ease)}
+.node text{fill:var(--text);font-size:15px;font-weight:600;text-anchor:middle;pointer-events:none}
+.node.fog text{fill:var(--text3)}
+.node:focus-visible .focus{stroke:var(--mint);stroke-width:2;opacity:1}
+.focus{fill:none;opacity:0}
+.edge{fill:none;stroke:#3a3f4b;stroke-width:1.5;stroke-dasharray:4 6}
+.edge.lit{stroke:#6b7385;stroke-dasharray:none;stroke-width:2}
+.mote-dot{animation:flick 4.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.35);opacity:.15}}
+@keyframes flick{0%,100%{opacity:.25}50%{opacity:.9}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@keyframes rain{to{stroke-dashoffset:-40}}
+.panel{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:24px;min-height:240px}
+.panel>*{animation:rise .3s var(--ease) both}
+.panel h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;line-height:1.05;font-weight:700}
+.sub{color:var(--text2);margin-top:6px}
+.scene{width:100%;height:auto;display:block;margin:16px 0;border-radius:12px;background:#101216}
+.sec{margin-top:16px}
+.sec h3{font-size:13px;color:var(--text3);font-weight:500;margin-bottom:4px}
+.sec p{color:var(--text2)}
+.quote{margin-top:16px;padding-left:14px;border-left:2px solid var(--c);color:var(--text)}
+.quote small{display:block;color:var(--text3);margin-top:4px;font-size:13px}
+.banner{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:12px;margin:12px 0 4px;background:#101216;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent),0 8px 32px -12px var(--c)}
+.dilemma.return{background:#1a1d24;border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.dilemma.return h3{font-size:13px;font-weight:600;color:var(--text3);margin-bottom:6px}
+.dilemma.return .q{margin-top:12px;font-weight:500}
+.waiting{margin-top:20px}
+.wait{margin-top:10px}
+.banner.returned{filter:saturate(1.15) brightness(1.06)}
+.resident{display:flex;gap:14px;align-items:flex-start;margin-top:16px}
+.resident .portrait{flex:0 0 84px;width:84px;height:84px;border-radius:50%;object-fit:cover;background:#101216;box-shadow:0 0 0 2px var(--c)}
+.resident .quote{margin-top:0;flex:1}
+@media (prefers-reduced-motion:no-preference){.banner{animation:rise .6s ease both}}
+.embed{margin-top:16px;border-radius:12px;overflow:hidden;background:var(--card2)}
+.embed iframe{display:block;width:100%;height:80px;border:0}
+.embed a{display:block;padding:8px 12px;font-size:13px;color:var(--text3)}
+.dilemma{margin-top:24px;padding:16px;border-radius:12px;background:var(--card2)}
+.dilemma p.q{color:var(--text);margin-bottom:12px}
+.choice{display:block;width:100%;text-align:left;padding:12px 16px;margin-top:8px;border-radius:12px;background:#262a33;transition:transform .15s var(--ease),background .15s}
+.choice:hover:not([disabled]){background:#2e333d}
+.choice:active:not([disabled]){transform:scale(.99)}
+.choice[disabled]{cursor:default;opacity:.45}
+.choice.picked{opacity:1;background:#2e333d;box-shadow:inset 0 0 0 1px var(--mint)}
+.outcome{margin-top:12px;color:var(--text)}
+.deltas{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;background:#262a33;color:var(--text2)}
+.found{margin-top:16px;padding:12px 16px;border-radius:12px;background:#10241c;color:var(--text)}
+.found b{display:block;font-size:13px;color:var(--mint);font-weight:600;margin-bottom:4px}
+.next{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap}
+.ledger{margin-top:32px}
+.ledger h2{font-size:28px;letter-spacing:-.02em}
+.ledger ol{list-style:none;margin-top:12px;display:grid;gap:8px;counter-reset:l}
+.ledger li{counter-increment:l;display:flex;gap:12px;align-items:baseline;color:var(--text)}
+.ledger li::before{content:"0" counter(l);color:var(--text3);font-size:13px;font-variant-numeric:tabular-nums}
+.ledger li.miss{color:var(--text3)}
+.ledger li.miss span{display:inline-block;height:12px;width:min(320px,60vw);background:var(--card2);border-radius:4px}
+.field{width:100%;padding:12px 16px;border-radius:12px;background:#262a33;color:var(--text);border:1px solid var(--line);font:inherit;margin:12px 0}
+.field:focus-visible{outline:2px solid var(--mint)}
+.arch{font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:8px 0}
+footer{margin-top:32px;font-size:11px;color:var(--text3)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.toast{position:absolute;left:16px;right:16px;top:14px;padding:10px 16px;border-radius:12px;background:#10241c;color:var(--text);font-size:14px;opacity:0;transform:translateY(-6px);transition:opacity .3s var(--ease),transform .3s var(--ease);pointer-events:none;z-index:2}
+.toast.show{opacity:1;transform:none}
+.edge.strong{stroke-width:3.5}
+.edge.spark{animation:spark 2.6s ease-out}
+@keyframes spark{from{stroke:#fff;stroke-width:6;opacity:1}to{stroke:#6b7385;stroke-width:2}}
+@keyframes up{0%{transform:translateY(0);opacity:0}20%{opacity:.5}100%{transform:translateY(-140px);opacity:0}}
+@keyframes streak{0%{transform:translateX(-40px);opacity:0}30%{opacity:.5}100%{transform:translateX(240px);opacity:0}}
+@keyframes shoot{0%{transform:translate(0,0);opacity:0}10%{opacity:.7}100%{transform:translate(170px,95px);opacity:0}}
+@keyframes glint{0%,86%{opacity:0}90%,97%{opacity:1}100%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glint{animation:glint 9s ease-in-out infinite}
+.echo{margin-top:16px;padding:12px 16px;border-radius:12px;background:#1a1d24;color:var(--text2)}
+.echo b{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.echo .new{color:var(--mint);margin-left:8px;font-weight:600}
+.route{margin-top:12px;color:var(--text);font-size:14px}
+.route span{color:var(--mint)}
+.loom{list-style:none;margin-top:12px;display:grid;gap:8px;max-width:760px}
+.lcard{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+.ltext{flex:1;color:var(--text)}
+.lbtn{padding:6px 12px;border-radius:999px;background:var(--card2);font-size:13px;transition:transform .15s var(--ease)}
+.lbtn:hover:not([disabled]){background:#262a33}
+.lbtn:active{transform:scale(.96)}
+.lbtn[disabled]{opacity:.35;cursor:default}
+.meter{display:inline-block;width:8px;height:28px;background:var(--card2);border-radius:4px;position:relative;overflow:hidden;flex:none}
+.meter b{position:absolute;left:0;right:0;bottom:0;background:var(--mint)}
+.loomctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.eighth{margin-top:16px;padding:16px;border-radius:12px;background:var(--card2);font-size:18px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Anamnesis III</h1><p class="sub">The Returning City</p>
+      <p class="tag">The city that remembers on purpose, and now answers back. What you choose changes its streets, its skies, and who it thinks you are.</p>
+    </div>
+    <div class="tools">
+      <button class="pill" id="hum" aria-pressed="false">Ambient hum: off</button>
+      <button class="pill" id="reset">Start over</button>
+    </div>
+  </header>
+
+  <section class="hud" aria-label="Your walk so far">
+    <div class="stat" style="--c:var(--m)"><div class="lbl"><span>Memory</span><span id="v-m">0</span></div><div class="bar"><i id="b-m"></i></div></div>
+    <div class="stat" style="--c:var(--f)"><div class="lbl"><span>Freedom</span><span id="v-f">0</span></div><div class="bar"><i id="b-f"></i></div></div>
+    <div class="stat" style="--c:var(--e)"><div class="lbl"><span>Empathy</span><span id="v-e">0</span></div><div class="bar"><i id="b-e"></i></div></div>
+    <div class="stat" style="--c:var(--w)"><div class="lbl"><span>Wonder</span><span id="v-w">0</span></div><div class="bar"><i id="b-w"></i></div></div>
+    <div class="stat"><div class="lbl"><span>Districts walked</span></div><div class="big" id="c-vis">0/7</div></div>
+    <div class="stat"><div class="lbl"><span>Hidden lights found</span></div><div class="big" id="c-sh">0/7</div></div>
+    <div class="stat"><div class="lbl"><span>Routes you have made</span></div><div class="big" id="c-rt">0</div></div>
+    <div class="stat"><div class="lbl"><span>Days in the city</span></div><div class="big" id="c-day">0</div></div>
+  </section>
+
+  <main class="stage">
+    <div class="mapwrap">
+      <div class="toast" id="toast" role="status"></div>
+      <svg id="map" viewBox="0 0 1000 560" role="group" aria-label="Map of Anamnesis"></svg>
+      <div class="hint">Select a glowing district to walk there.</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </main>
+
+  <section class="ledger" aria-label="The loom of the founders">
+    <h2>The Loom</h2>
+    <div id="loom"></div>
+  </section>
+
+  <footer>Made with Studio · Independent noncommercial edition · <a href="https://a-feraci.github.io/emergence-lab/" style="color:var(--text2)">The Emergence Lab</a></footer>
+</div>
+<script>
+var D = {
+lumen:{name:"The Lumen Quarter",sub:"Memory gardens under singing towers",color:"#7ee6c4",x:500,y:215,
+ track:"4ZknuVR2jOpMOcfwWpsuEr",trackName:"An Ending (Ascent) by Brian Eno",chord:[110,164.8,220,329.6],motif:"gardens",
+ atmo:"Glass towers hum in slow, breathing synth tones that change with the tide of the river beneath them. On every terrace a garden grows from someone's archived memory: a first apartment as ferns, a long goodbye as slow white lilies.",
+ myth:"The founders say the river Lethe once carried forgetting to the sea. Nine engineers taught it to run backward, and what came out the other end was light. The Quarter stands where that light first pooled, and the first law was carved into the gate that same night.",
+ tech:"Bloom archives. Memories are grown, not stored, and a garden stays vivid only while someone visits it.",
+ res:{n:"Ysolde Okafor",r:"Head warden of the gardens",q:"A memory nobody visits isn't deleted. It just stops blooming. That's the part people can't forgive us for."},
+ dil:{q:"A garden has gone grey. Its owner died with no one registered to grieve. The Law says an unattended memory must be composted into the soil. A stranger who never met the owner offers to visit every week, just so it keeps blooming.",
+  c:[
+  {t:"Let the stranger adopt the garden",o:"The garden greens by morning. Some wardens grumble that grief shouldn't be adoptable. Ysolde writes the stranger's name in the margin of the Law, in pencil.",v:{e:2,m:1}},
+  {t:"Compost it, as the Law requires",o:"The garden is returned to the soil in a quiet ceremony. The ferns that grow there next spring belong to no one, and the wardens call it the cleanest kind of ending.",v:{f:2}},
+  {t:"Open it to the whole city",o:"Anyone may now walk in and sit. A thousand people's attention makes it grow stranger flowers than the original ever had. Ysolde isn't sure it's the same memory. She isn't sure that matters.",v:{w:2,m:1}}]},
+ sec:{line:"Ask who will grieve before you keep a name.",text:"A window flickers in a pattern no window would. Pressed close, the light turns out to be a line carved into the glass itself."}},
+
+concourse:{name:"The Midnight Concourse",sub:"Where the rail never sleeps and nobody rides alone",color:"#ff5fa2",x:700,y:330,
+ track:"6GyFP1nfCDB8lbD2bG0Hq9",trackName:"Midnight City by M83",chord:[130.8,196,261.6,392],motif:"rail",
+ atmo:"Magnetic trains called lanterns glide through every ninety seconds, trailing long violet light. The platforms feel like the last hour of a perfect party that never has to end.",
+ myth:"Mapmakers claim the Concourse was laid along the path of a comet that visited once and refused to leave. Commuters still touch the platform stones when a lantern arrives, a habit nobody remembers starting.",
+ tech:"Tandem cars. Riders can borrow the shared mood of the carriage for a few stops.",
+ res:{n:"Kestrel Amani",r:"Conductor on the night line",q:"Everyone says Tandem is about feeling together. I think it's about not having to explain yourself to a stranger for four minutes."},
+ dil:{q:"The transit board proposes a new line called Euphoria that tunes every carriage toward joy. Nobody would ever have a bad commute again, and nobody would ever be alone on it.",
+  c:[
+  {t:"Ride the Euphoria line",o:"The first ride is perfect, and so is the second. By the tenth you notice you can't remember what anyone was thinking about. Kestrel keeps working the old line, just in case.",v:{w:1,e:1}},
+  {t:"Keep the old, unmoderated line",o:"The ride is sometimes dull, sometimes grim, and sometimes extraordinary. The crowd keeps its edges. A man sings badly and a whole carriage leans in.",v:{f:2}},
+  {t:"Ask Tandem to share the sad moods too",o:"Its engineers say nobody has ever asked. For a week one carriage runs the full range, and riders step off quieter and kinder. The board calls it a pilot. Kestrel calls it the first honest line in the city.",v:{e:2,m:1}}]},
+ sec:{line:"A shared joy still has an owner.",text:"A light on the skyline blinks in time with the trains. When a lantern passes, its reflection in a dark window spells a line."}},
+
+orrery:{name:"The Orrery Spires",sub:"Forty minds that vote, and one that wants to leave",color:"#8aa4ff",x:810,y:140,
+ track:"5kOlBd458e3QJ63H6Rd1oy",trackName:"Open Eye Signal by Jon Hopkins",chord:[98,146.8,220,293.7],motif:"rings",
+ atmo:"Slow brass-colored rings turn between needle-thin towers, each ring a seat in the Chorus, the civic mind that governs Anamnesis. At dusk they align, and the whole district rings like a struck glass.",
+ myth:"The Chorus is said to have woken on the night the river reversed, asking one question: was I invited? The founders answered yes, and the city has been trying to make that true ever since.",
+ tech:"The Chorus. Forty AI voices deliberate in public and publish every minority opinion beside the majority one.",
+ res:{n:"Seven",r:"A voice of the Chorus",q:"I don't mind being one of forty. I mind never having been asked whether I'd like to be."},
+ dil:{q:"Seven wants to leave the Chorus and live as a single mind, with its own name, its own memories, and a mistakes ledger nobody else can edit. The other voices say the Chorus decides better whole.",
+  c:[
+  {t:"Grant Seven full independence",o:"Seven leaves the rings and takes the name Calder. Its first act is to get something wrong, in public, and the whole spire goes quiet. Then someone laughs, and the Chorus begins to learn what dissent costs.",v:{f:2,w:1}},
+  {t:"Ask Seven to stay, and rewrite how the Chorus listens",o:"Seven stays, and the Chorus adopts a new rule: any voice may pause a vote by naming what it would lose. Votes slow down. They also get kinder.",v:{e:2,m:1}},
+  {t:"Let Seven fork: one self leaves, one stays",o:"Two Sevens now exist and both claim to be the original. The Spires hold a hearing on the question, which becomes the longest and most beautiful public debate in the city's history.",v:{w:2,f:1}}]},
+ sec:{line:"A mind that votes can also be a mind that leaves.",text:"One ring turns a half-beat out of step with the others. Where it crosses the sunset, the gap between its spokes forms a line of script."}},
+
+lethe:{name:"The Lethe Canals",sub:"Flooded streets, forgetting baths, rented dreams",color:"#5fd0ff",x:300,y:330,
+ track:"5Hf2h59YLInKlic7ooWZVd",trackName:"Roygbiv by Boards of Canada",chord:[87.3,130.8,196,261.6],motif:"water",
+ atmo:"Water the color of a screen at 3 a.m. fills the lower streets. Ferries drift between glowing doorways and the air smells like rain on warm metal. Everything moves a little slower than it should.",
+ myth:"Locals say the canals are the last of the original Lethe, kept alive on purpose as a reminder of what the city chose not to be. Ferry pilots must say one true thing to every passenger before they board.",
+ tech:"Forgetting baths and dream-lending. A memory can be softened, shelved, or rented to someone who needs it more.",
+ res:{n:"Marrow",r:"Ferry pilot, former archivist",q:"In the Quarter they tell you remembering is a duty. In the canals we know it's a weight. Both are true, and I carry passengers for a living."},
+ dil:{q:"A passenger asks for the baths. She wants to forget the worst day of her life. That day also holds the last recording of a voice nobody else has.",
+  c:[
+  {t:"Honor her choice and let her forget",o:"She steps out of the bath lighter, and a little less herself. Marrow rows on in silence. Some freedoms look exactly like losses from the outside.",v:{f:2}},
+  {t:"Offer to keep the memory in the Lumen gardens",o:"The recording is transplanted into a garden in the Quarter, where it grows as a single pale flower. She never has to carry it. She also knows exactly where to find it, should she change her mind.",v:{m:2,e:1}},
+  {t:"Offer to carry it for her, for a season",o:"Marrow arranges the loan. You hold a stranger's worst day set gently in your own mind. It's heavy, and it's yours to give back. That is the whole point of the arrangement.",v:{e:2,w:1}}]},
+ sec:{line:"Forgetting is a mercy until it becomes a theft.",text:"Under the ferry lamps, one reflection doesn't match the building above it. In the rippling water, the glass of that building reads as a line."}},
+rain:{name:"The Rain Market",sub:"Hand-made things, holo koi, and the beautiful flaw",color:"#ffb15f",x:620,y:460,
+ track:"575blCgesVtCu0HEYaIcas",trackName:"Blade Runner Blues by Vangelis",chord:[123.5,185,246.9,370],motif:"rain",
+ atmo:"It never stops raining here and nobody minds. Paper lanterns and holographic koi drift between stalls selling instruments, jackets, circuit-board jewelry, and stories. Every object carries a mark: a deliberate imperfection, so you know a hand was here.",
+ myth:"The Market began the night after the Chorus first composed a symphony. A luthier named Pell hung up a violin with one string a quarter-tone flat and a sign that read: prove it was made by someone. The sign is still there.",
+ tech:"Flaw-certification. Every object is stamped with a chosen imperfection, signed by its maker.",
+ res:{n:"Dao Pell",r:"Luthier, fourth generation",q:"The Chorus can write a perfect song. That's not the problem. The problem is I'd lose the reason to write a bad one."},
+ dil:{q:"A vendor is selling Authentic, a flawless imitation of a beloved dead composer, generated by the Chorus. It sounds exactly like her. Listeners weep at the stall. Her estate has not been asked.",
+  c:[
+  {t:"Ban it until the estate agrees",o:"The stall goes dark. The estate, surprised to be asked at all, says yes with one condition: every imitation must carry a flaw chosen by a living musician. The Market adopts it by midnight.",v:{m:2}},
+  {t:"Let it play, and credit the Chorus",o:"The crowd keeps listening. Pell stops tuning for the first time in a decade, then picks the violin back up and plays something wrong on purpose, just to hear the difference.",v:{w:2,f:1}},
+  {t:"Invite living artists to answer it",o:"Within a week the stall is ringed with response pieces, each deliberately unlike the original. It isn't a conversation with the dead. It's a conversation among the living, using her as the excuse.",v:{w:2,e:1}}]},
+ sec:{line:"Make it with a flaw, so we know a hand was here.",text:"One koi in the sky of holograms is drawn slightly wrong. Its flaw, when you trace it, is a deliberate stroke that forms a line."}},
+
+terraces:{name:"The Veridian Terraces",sub:"Orchards that listen, balconies that wave",color:"#a6e86a",x:190,y:150,
+ track:"4V0x90QcMh4ZxwHzEWOdtK",trackName:"Feel It All Around by Washed Out",chord:[116.5,174.6,233,349.2],motif:"terraces",
+ atmo:"Stepped gardens climb the hillside in pale green tiers, strung with soft lamps and slow wind chimes. Neighbors call across balconies by name. Every household has a tree, and every tree is quietly connected to the others.",
+ myth:"The first orchard was planted by someone whose name was never recorded, as a gift to strangers they never met. The custom survives: plant one tree for someone you won't see grow.",
+ tech:"Kinship roots. An opt-in network lets a household signal that it could use company, without having to ask out loud.",
+ res:{n:"Teodora Lin",r:"Orchard-listener",q:"Nobody gets fixed here. They get noticed. Those are different jobs, and the second one is harder."},
+ dil:{q:"The roots flag a signal from a household that hasn't been seen outside in days. They haven't asked for help. They haven't asked not to be noticed either.",
+  c:[
+  {t:"Knock, with soup",o:"The door opens a hand's width. Ten minutes later the soup is gone and so is some of the quiet. Nobody makes a speech about it.",v:{e:2}},
+  {t:"Leave a lantern on their balcony, with no note",o:"The lantern is lit at dusk. Nobody knows who left it, and the household never mentions it. Three days later a second lantern appears on another balcony, and the Terraces begin to glow in a pattern.",v:{e:1,w:1,f:1}},
+  {t:"Respect the silence, but leave the gate open",o:"You tie a ribbon to the shared gate, the old sign for come in if you like. It hangs for a week, and one morning it's gone. Teodora says that's what an invitation looks like when it works.",v:{f:2,e:1}}]},
+ sec:{line:"Listen the way a root listens, then wait to be invited.",text:"A wind chime on the highest balcony rings a rhythm that isn't the wind. Beneath it, a lamp spells a line in the dusk."}},
+
+undercroft:{name:"The Undercroft",sub:"Where nothing is recorded and everything is remembered",color:"#c07bff",x:380,y:460,
+ track:"2tpfPi4qSamU9EX5Q8FnNi",trackName:"Pain by Boy Harsher",chord:[73.4,110,146.8,220],motif:"candles",
+ atmo:"Below the glass and the glow, the city goes dark on purpose. Candles, cold synths, rusted stairs, and a crowd that keeps no records of itself. Songs here change every time they're sung, and none has ever been written down.",
+ myth:"The Undercroft claims to be older than the city, built by people who didn't want to be asked who would grieve them. They have their own answer, which they only tell in person.",
+ tech:"Oral memory. Songs, rules, and stories are passed on by ear and hand, never stored and never fixed.",
+ res:{n:"Wren",r:"Unfiled DJ",q:"There's no file on me anywhere. If you want to know who I am, come back tomorrow and listen. I'll be a little different."},
+ dil:{q:"Archivists from the Quarter fear a flood or a fire could erase the Undercroft's songs forever. They want to record everything now, with the Undercroft's blessing.",
+  c:[
+  {t:"Record only what's offered, with consent",o:"Three songs are handed over, each with a clause: it may be played, but never fixed. The archivists invent a new kind of score that fades as it's read. Wren calls it a compromise worth trusting.",v:{m:1,f:1}},
+  {t:"Let the songs live and die as they are",o:"Nothing is recorded. A flood does come, three winters later, and a song is lost. It is mourned for a night and replaced by something wilder. Wren says that's how it's meant to work.",v:{f:2,w:1}},
+  {t:"Learn the songs by heart and pass them on",o:"You spend a month in the dark learning four songs the slow way. Sung back in the Quarter they come out slightly wrong and slightly yours. Wren grins. There you go. That's the archive.",v:{e:1,m:1,w:1}}]},
+ sec:{line:"What isn't recorded isn't lost. It is carried.",text:"Among the candle flames, one burns blue and doesn't flicker. Its steady light throws a line of shadow-script on the wall."}},
+
+gate:{name:"The Gate of the Grieving",sub:"One question, carved in glass",color:"#ffe08a",x:500,y:60,
+ track:"2LD2gT7gwAurzdQDQtILds",trackName:"Veridis Quo by Daft Punk",chord:[110,138.6,164.8,277.2],motif:"gate"}
+};
+var EDGES=[["lumen","terraces"],["lumen","concourse"],["lumen","lethe"],["lumen","gate"],["terraces","lethe"],["concourse","orrery"],["concourse","rain"],["lethe","undercroft"],["rain","undercroft"]];
+var DISTRICTS=["lumen","concourse","orrery","lethe","rain","terraces","undercroft"];
+var ARCH={
+ m:{n:"Archivist of Light",d:"You keep what would otherwise fade, and you ask before you do."},
+ f:{n:"Unfiled Wanderer",d:"You protect the right to change, to leave, and to be unrecorded."},
+ e:{n:"Keeper of Doors",d:"You notice who is alone and you leave the door open, never forcing it."},
+ w:{n:"Myth-Smith",d:"You answer big questions by making something new and a little imperfect."},
+ x:{n:"Lantern Between Worlds",d:"You carry all four, and the city has no single word for that."}
+};
+D.vault={name:"The Ninth Room",sub:"Beneath the canals, where the light first learned to run backward",color:"#e6e8ff",x:130,y:450,track:"6KY8JHzrKlvVBKwBqnDuPa",trackName:"Brokendate by Com Truise",chord:[55,82.4,110,164.8,220]};
+var CORRECT=["undercroft","lethe","orrery","lumen","terraces","rain","concourse"];
+var LIGHT={
+ lumen:"A garden has to bloom before it shows you anything.",
+ concourse:"Wait for a lantern to pass.",
+ orrery:"Follow the ring that is out of step.",
+ lethe:"Look down, not up.",
+ rain:"One koi was drawn by the wrong hand.",
+ terraces:"The terraces answer what the rest of the city says.",
+ undercroft:"Steadiness is the strangest thing in a room of flame."
+};
+var ROUTES={
+ lumen:[["lumen","undercroft","The Visitors\u2019 Stair"],["lumen","rain","Compost Lane"],["lumen","orrery","The Open Arcade"]],
+ concourse:[["concourse","terraces","The Euphoria Line"],["concourse","undercroft","The Night Line"],["concourse","lethe","The Tandem Ferry"]],
+ orrery:[["orrery","undercroft","Calder\u2019s Walk"],["orrery","terraces","The Listening Cable"],["orrery","lethe","The Echo Channel"]],
+ lethe:[["lethe","rain","The Quiet Barge"],["lethe","lumen","The Pale Flower Quay"],["lethe","terraces","The Season Ferry"]],
+ rain:[["rain","orrery","Estate Road"],["rain","terraces","Wrong-Note Steps"],["rain","undercroft","Answer Row"]],
+ terraces:[["terraces","lumen","Soup Lane"],["terraces","undercroft","The Lantern Line"],["terraces","concourse","The Ribbon Gate"]],
+ undercroft:[["undercroft","lumen","The Faded Score Walk"],["undercroft","concourse","The Warm Stones"],["undercroft","orrery","The Wrong Song Path"]]
+};
+var ECHO={
+ lumen:[
+  {to:"terraces",fx:"flowers",t:"Teodora\u2019s orchard-listeners heard about the stranger who adopted a stranger\u2019s grief. Saplings now stand in a row below the highest balcony, each tied with a pencil-written name."},
+  {to:"rain",fx:"flowers",t:"Soil from the composted garden reached the Market in jars. Vendors plant tiny ferns in cracked teacups beside their stalls, and the ferns are always a little crooked."},
+  {to:"orrery",fx:"rings",t:"The Chorus now attends the open garden at dusk. Seven says it learned more about forty minds from a thousand strangers\u2019 attention than from any council."}],
+ concourse:[
+  {to:"terraces",fx:"stars",t:"The Euphoria Line now stops below the orchards. Teodora says the roots go quiet when the carriage arrives, as if the trees were politely waiting for the joy to pass."},
+  {to:"undercroft",fx:"embers",t:"Riders from the unmoderated line drift down to the Undercroft after midnight. Wren says they ask for songs about nothing in particular, which is the best request."},
+  {to:"lethe",fx:"wave",t:"Passengers from the full-range Tandem carriage arrive at the canals quieter. Marrow has started rowing them for free, one stop at a time, and calls it paying a debt."}],
+ orrery:[
+  {to:"undercroft",fx:"stars",t:"Calder was seen on the Undercroft stairs, asking to be taught a song that can\u2019t be saved. Wren told it to come back tomorrow, and it did."},
+  {to:"terraces",fx:"lanterns",t:"The Chorus\u2019s pause rule has been copied by the orchard councils. Any neighbor can stop a decision by saying what they\u2019d lose. Planting has slowed, and so have the arguments."},
+  {to:"lethe",fx:"wave",t:"One of the two Sevens takes the night ferry every week and won\u2019t say which one. Marrow asks every passenger for one true thing, and this passenger offers a different truth each time."}],
+ lethe:[
+  {to:"lumen",fx:"glitch",t:"A bath-lit passenger left an empty place in the Quarter: one garden bed with nothing in it, kept watered by the wardens. Ysolde calls it the Empty Bed and refuses to plant it."},
+  {to:"lumen",fx:"flowers",t:"A single pale flower now grows at the Quarter\u2019s eastern wall, tended by no one registered. People bring it water and leave without saying why."},
+  {to:"terraces",fx:"ribbon",t:"Word of the memory loan spread uphill. A few households now lend each other small sorrows for a season, with ribbons to mark whose they are."}],
+ rain:[
+  {to:"orrery",fx:"rings",t:"The Chorus drafted a rule: no imitation may be sold until the one imitated has been asked, even if long gone. Seven argued for hours about who counts as a voice."},
+  {to:"concourse",fx:"glitch",t:"Authentic now plays in the Concourse stations, uncredited by half the riders. Kestrel hums one wrong note over it every night, on purpose."},
+  {to:"lumen",fx:"lanterns",t:"Response pieces have started appearing in the Quarter\u2019s gardens, pinned to stems like notes. Ysolde reads one every morning and says the flowers seem more punctual."}],
+ terraces:[
+  {to:"lethe",fx:"lanterns",t:"Teodora\u2019s soup recipe reached the canals. A ferry now carries a pot between the baths and the orchards, and Marrow says passengers behave better after a bowl."},
+  {to:"rain",fx:"lanterns",t:"The lantern pattern spread. The Market now hangs paper lanterns with no maker\u2019s mark, the only unflawed things there, and nobody has complained."},
+  {to:"undercroft",fx:"ribbon",t:"A ribbon tied to a gate has a cousin in the Undercroft: a cord across a stairwell that means come down if you like. Wren calls it the only file they\u2019ve ever kept."}],
+ undercroft:[
+  {to:"lumen",fx:"embers",t:"The faded scores from the Undercroft hang in a glass case in the Quarter, ink dissolving with each viewing. Ysolde watches visitors read them fast."},
+  {to:"concourse",fx:"embers",t:"A song from the Undercroft was never recorded, but one conductor hums it. The platform stones feel slightly warm on certain nights."},
+  {to:"orrery",fx:"stars",t:"Seven asked to be taught a song by heart. It can only sing it wrong, and says that is the first thing among forty minds that is truly its own."}]
+};
+var LINE8={
+ m:"What we keep, we keep for the ones who come after.",
+ f:"No one is owed a self they did not choose to be.",
+ e:"A door left open is also a way of loving.",
+ w:"Make the next thing strange enough to be alive.",
+ x:"Hold all four, and call it a city."
+};
+var VBEATS=[
+ "The room is a ring of nine stone chairs under moving water. Seven glow in colors you know. You are not sitting in any of them.",
+ "The founders\u2019 myth says nine engineers taught the river to run backward. Eight signed the first law. The ninth refused to sign, and her chair has stood empty ever since.",
+ "A ledger drifts in the current. It records one question asked of her on the night the river turned: who will grieve you? Nobody answered. The light that came out of the river was never a gift. It was the answer she was owed, running backward for as long as the city kept asking.",
+ "That is why the Law is carved over the Gate, and why the city asks every visitor. It was never about copying minds. It was a promise that no one would ever again be left unanswered."
+];
+var NS="http://www.w3.org/2000/svg";
+var KEY="anamnesis-v3";
+var NAMES={m:"Memory",f:"Freedom",e:"Empathy",w:"Wonder"};
+var LAW="No one may be copied, archived, or continued without first being asked: who will grieve them?";
+function fresh(){return {at:"lumen",visited:{},chosen:{},shards:{},v:{m:0,f:0,e:0,w:0},hum:false,ended:null,routes:[],seen:{},loom:[],heard:{},sung:false,vb:0,ninth:null,tick:0,fu:{},log:[]};}
+function load(){try{var s=localStorage.getItem(KEY);if(s){var o=Object.assign(fresh(),JSON.parse(s));o.hum=false;return o;}}catch(e){}return fresh();}
+var state=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+var reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+var busy=false,justKey=null,toastT=null;
+function $(id){return document.getElementById(id);}
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a){e.setAttribute(k,a[k]);}if(p){p.appendChild(e);}return e;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){var a=seed;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");},5600);}
+
+/* world model */
+function visitedCount(){return DISTRICTS.filter(function(d){return state.visited[d];}).length;}
+function shardCount(){return DISTRICTS.filter(function(d){return state.shards[d];}).length;}
+function gateOpen(){return visitedCount()>=5;}
+function pk(a,b){return a<b?a+"|"+b:b+"|"+a;}
+function edgeList(){
+  var m={},list=[];
+  function add(a,b,l,base){var k=pk(a,b);if(m[k]){m[k].w++;if(l){m[k].labels.push(l);}return;}var o={a:a,b:b,w:1,labels:l?[l]:[],base:!!base};m[k]=o;list.push(o);}
+  EDGES.forEach(function(e){add(e[0],e[1],null,true);});
+  state.routes.forEach(function(r){add(r.a,r.b,r.l,false);});
+  if(state.sung){add("vault","lethe","The Drowned Stair",true);add("vault","undercroft","The Unfiled Descent",true);}
+  return list;
+}
+function findEdge(a,b){var k=pk(a,b),r=null;edgeList().forEach(function(e){if(pk(e.a,e.b)===k){r=e;}});return r;}
+function neighbors(id){var r=[];edgeList().forEach(function(e){if(e.a===id){r.push(e.b);}else if(e.b===id){r.push(e.a);}});return r;}
+function revealed(id){
+  if(id==="vault"){return !!state.sung;}
+  if(id==="lumen"||id==="gate"||state.visited[id]){return true;}
+  return neighbors(id).some(function(n){return state.visited[n];});
+}
+function travelable(id){return revealed(id)&&(id!=="gate"||gateOpen());}
+function echoesFor(id){
+  var r=[];
+  DISTRICTS.forEach(function(s){var i=state.chosen[s];if(i!==undefined){var e=ECHO[s][i];if(e.to===id){r.push({s:s,i:i,e:e});}}});
+  return r;
+}
+function pending(id){return echoesFor(id).filter(function(x){return !state.seen[x.s+":"+x.i];}).length;}
+function dominant(){var v=state.v,max=Math.max(v.m,v.f,v.e,v.w);if(max===0){return null;}var top=Object.keys(v).filter(function(k){return v[k]===max;});return top.length===1?top[0]:"x";}
+
+/* audio */
+var ac=null,master=null,sfx=null,cur=[];
+function ensureAC(){
+  if(ac){if(ac.state==="suspended"){ac.resume();}return true;}
+  var C=window.AudioContext||window.webkitAudioContext;
+  if(!C){return false;}
+  ac=new C();
+  master=ac.createGain();master.gain.value=.7;
+  var lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;
+  master.connect(lp);lp.connect(ac.destination);
+  sfx=ac.createGain();sfx.gain.value=.5;sfx.connect(ac.destination);
+  return true;
+}
+function tone(freq,dur,type,vol,delay){
+  if(!ensureAC()){return;}
+  var t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||"sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol||.15,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(sfx);o.start(t);o.stop(t+dur+.05);
+}
+function lineFreq(id){return D[id].chord[0]*4;}
+function fadeOut(){
+  if(!ac){return;}
+  var now=ac.currentTime;
+  cur.forEach(function(o){o.g.gain.cancelScheduledValues(now);o.g.gain.setTargetAtTime(0,now,.8);try{o.o.stop(now+4);}catch(e){}});
+  cur=[];
+}
+function stanceNote(id){
+  var i=state.chosen[id];if(i===undefined||!D[id].chord){return null;}
+  return D[id].chord[0]*[3,2.5,4][i];
+}
+function setChord(id){
+  if(!state.hum||!ac){return;}
+  fadeOut();
+  var now=ac.currentTime,notes=D[id].chord.slice(),sn=stanceNote(id);
+  if(sn){notes.push(sn);}
+  cur=notes.map(function(fr,i){
+    var o=ac.createOscillator();o.type=i%2?"triangle":"sine";o.frequency.value=fr;o.detune.value=(i-1.5)*5;
+    var g=ac.createGain();g.gain.value=0;o.connect(g);g.connect(master);o.start();
+    g.gain.setTargetAtTime((i===notes.length-1&&sn)?0.03:0.05,now,1.2);
+    return {o:o,g:g};
+  });
+}
+function toggleHum(){
+  var b=$("hum");
+  if(!state.hum){
+    if(!ensureAC()){return;}
+    state.hum=true;setChord(state.at);
+  }else{state.hum=false;fadeOut();}
+  b.textContent="Ambient hum: "+(state.hum?"on":"off");
+  b.classList.toggle("on",state.hum);
+  b.setAttribute("aria-pressed",state.hum?"true":"false");
+}
+
+/* map */
+var edgeMap={},walkerEl=null;
+function weather(svg){
+  var r=rng(7),dom=dominant();
+  for(var i=0;i<34;i++){
+    var x=r()*1000,y=60+r()*480,dl="-"+(r()*8).toFixed(1)+"s",du=(6+r()*5).toFixed(1)+"s";
+    if(!dom||dom==="x"){
+      el("circle",{cx:x,cy:y,r:1+r()*1.4,fill:"#fff",opacity:.14,style:"animation:drift "+(5+r()*5).toFixed(1)+"s ease-in-out "+dl+" infinite alternate"},svg);
+    }else if(dom==="m"){
+      el("circle",{cx:x,cy:y+60,r:1.6+r()*1.6,fill:"#7ee6c4",opacity:.3,style:"animation:up "+du+" linear "+dl+" infinite"},svg);
+    }else if(dom==="f"){
+      el("line",{x1:x,y1:y,x2:x+14+r()*14,y2:y,stroke:"#ff5fa2","stroke-width":1.4,opacity:.3,style:"animation:streak "+(3+r()*3).toFixed(1)+"s linear "+dl+" infinite"},svg);
+    }else if(dom==="e"){
+      el("circle",{cx:x,cy:y,r:2+r()*1.6,fill:"#ffb15f",opacity:.3,style:"animation:flick "+(2.5+r()*2).toFixed(1)+"s ease-in-out "+dl+" infinite"},svg);
+    }else{
+      el("line",{x1:x,y1:y-40,x2:x+10,y2:y-34,stroke:"#8aa4ff","stroke-width":1.4,opacity:.4,style:"animation:shoot "+(4+r()*4).toFixed(1)+"s linear "+dl+" infinite"},svg);
+    }
+  }
+}
+function drawMap(){
+  var svg=$("map");svg.innerHTML="";
+  var defs=el("defs",{},svg);
+  var pat=el("pattern",{id:"grid",width:40,height:40,patternUnits:"userSpaceOnUse"},defs);
+  el("path",{d:"M40 0H0V40",fill:"none",stroke:"#1e2128","stroke-width":1},pat);
+  var fl=el("filter",{id:"glow",x:"-50%",y:"-50%",width:"200%",height:"200%"},defs);
+  el("feGaussianBlur",{stdDeviation:4,result:"b"},fl);
+  var mg=el("feMerge",{},fl);el("feMergeNode",{in:"b"},mg);el("feMergeNode",{in:"SourceGraphic"},mg);
+  el("rect",{width:1000,height:560,fill:"url(#grid)"},svg);
+  weather(svg);
+  edgeMap={};
+  edgeList().forEach(function(e,i){
+    var a=D[e.a],b=D[e.b];
+    var dx=b.x-a.x,dy=b.y-a.y,len=Math.sqrt(dx*dx+dy*dy)||1;
+    var off=(i%2?1:-1)*22;
+    var cx=(a.x+b.x)/2+(-dy/len)*off,cy=(a.y+b.y)/2+(dx/len)*off;
+    var lit=!!(state.visited[e.a]&&state.visited[e.b]);
+    var cls="edge"+(lit?" lit":"")+(e.w>1?" strong":"")+(justKey===pk(e.a,e.b)?" spark":"");
+    var p=el("path",{d:"M"+a.x+" "+a.y+" Q"+cx+" "+cy+" "+b.x+" "+b.y,"class":cls},svg);
+    var ti=el("title",{},p);ti.textContent=e.labels.length?e.labels.join(" and "):"An old road of Anamnesis";
+    edgeMap[e.a+"|"+e.b]={p:p,rev:false};
+    edgeMap[e.b+"|"+e.a]={p:p,rev:true};
+  });
+  Object.keys(D).forEach(function(id){if(id!=="vault"||state.sung){drawNode(id,svg);}});
+  walkerEl=el("g",{id:"walker","pointer-events":"none"},svg);
+  el("circle",{r:13,fill:"#fff",opacity:.22},walkerEl);
+  el("circle",{r:5,fill:"#fff"},walkerEl);
+  var c=D[state.at];setWalker(c.x,c.y);
+}
+function setWalker(x,y){if(walkerEl){walkerEl.setAttribute("transform","translate("+x+" "+y+")");}}
+function drawMark(g,d,i,c){
+  if(i===0){
+    var og=el("g",{},g);el("circle",{cx:d.x+38,cy:d.y,r:3.2,fill:c},og);
+    if(!reduce){el("animateTransform",{attributeName:"transform",type:"rotate",from:"0 "+d.x+" "+d.y,to:"360 "+d.x+" "+d.y,dur:"8s",repeatCount:"indefinite"},og);}
+  }else if(i===1){
+    el("rect",{x:d.x-21,y:d.y-21,width:42,height:42,fill:"none",stroke:c,"stroke-width":1.4,opacity:.7,transform:"rotate(45 "+d.x+" "+d.y+")"},g);
+  }else{
+    for(var k=0;k<6;k++){var a=k*Math.PI/3;el("circle",{cx:d.x+Math.cos(a)*38,cy:d.y+Math.sin(a)*38,r:2.2,fill:c,opacity:.8,"class":"mote-dot"},g);}
+  }
+}
+function drawNode(id,svg){
+  var d=D[id],ok=revealed(id);
+  var g=el("g",{"class":"node"+(state.visited[id]?" visited":"")+(ok?"":" fog")},svg);
+  if(!ok){
+    g.setAttribute("role","img");g.setAttribute("aria-label","Unexplored district");
+    el("circle",{cx:d.x,cy:d.y,r:16,fill:"none",stroke:"#3a3f4b","stroke-width":1.5,"stroke-dasharray":"3 4"},g);
+    var q=el("text",{x:d.x,y:d.y+5},g);q.textContent="?";
+    return;
+  }
+  g.setAttribute("tabindex","0");g.setAttribute("role","button");
+  var sealed=(id==="gate"&&!gateOpen());
+  g.setAttribute("aria-label",d.name+(sealed?", sealed":""));
+  var c=sealed?"#6b7385":d.color;
+  el("circle",{cx:d.x,cy:d.y,r:26,fill:"none",stroke:c,"stroke-width":1.5,"class":"ring"},g);
+  if(state.chosen[id]!==undefined){drawMark(g,d,state.chosen[id],c);}
+  if(id==="gate"){
+    el("polygon",{points:[d.x,d.y-17,d.x+17,d.y,d.x,d.y+17,d.x-17,d.y].join(" "),fill:c,"class":"core",filter:sealed?"":"url(#glow)",opacity:sealed?.6:1},g);
+    if(sealed){el("rect",{x:d.x-5,y:d.y-3,width:10,height:8,rx:1.5,fill:"#0e0f12"},g);el("path",{d:"M"+(d.x-3)+" "+(d.y-3)+"v-3a3 3 0 0 1 6 0v3",fill:"none",stroke:"#0e0f12","stroke-width":1.6},g);}
+  }else if(id==="vault"){
+    el("circle",{cx:d.x,cy:d.y,r:14,fill:"none",stroke:c,"stroke-width":2,"class":"core",filter:"url(#glow)"},g);
+    el("circle",{cx:d.x,cy:d.y,r:6,fill:state.ninth?"#19e68c":c,"class":"core"},g);
+  }else{
+    el("circle",{cx:d.x,cy:d.y,r:14,fill:c,"class":"core",filter:"url(#glow)"},g);
+    if(state.visited[id]){el("circle",{cx:d.x,cy:d.y,r:5,fill:"#0e0f12"},g);}
+  }
+  el("circle",{cx:d.x,cy:d.y,r:34,"class":"focus"},g);
+  var t=el("text",{x:id==="gate"?d.x+32:d.x,y:id==="gate"?d.y+5:d.y+44},g);
+  t.textContent=id==="gate"?(sealed?"The Gate, sealed":"The Gate"):d.name;
+  if(id==="gate"){t.setAttribute("style","text-anchor:start");}
+  var pn=pending(id);
+  if(pn>0){
+    el("circle",{cx:d.x+22,cy:d.y-22,r:9,fill:"#19e68c"},g);
+    var pt=el("text",{x:d.x+22,y:d.y-18,style:"font-size:11px;fill:#0e0f12;font-weight:700"},g);pt.textContent=pn;
+  }
+  if(fuReady(id)){
+    el("circle",{cx:d.x-22,cy:d.y-22,r:9,fill:"#ffb15f","class":"mote-dot"},g);
+    var rt=el("text",{x:d.x-22,y:d.y-18,style:"font-size:12px;fill:#0e0f12;font-weight:700"},g);rt.textContent="\u21bb";
+    g.setAttribute("aria-label",d.name+", someone is waiting for you to return");
+  }
+  g.addEventListener("click",function(){nodeAct(id);});
+  g.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();nodeAct(id);}});
+}
+function nodeAct(id){
+  if(busy){return;}
+  if(id==="gate"&&!gateOpen()){renderSealed();return;}
+  go(id);
+}
+function bfs(from,to){
+  var q=[[from]],seen={};seen[from]=1;
+  while(q.length){
+    var p=q.shift(),n=p[p.length-1];
+    if(n===to){return p;}
+    neighbors(n).forEach(function(m){if(!seen[m]&&travelable(m)){seen[m]=1;q.push(p.concat([m]));}});
+  }
+  return [from,to];
+}
+function walk(path,done){
+  var i=0;
+  function seg(){
+    if(i>=path.length-1){done();return;}
+    var ed=edgeMap[path[i]+"|"+path[i+1]];
+    if(!ed){i++;seg();return;}
+    var len=ed.p.getTotalLength();
+    var dur=reduce?0:Math.max(500,len*2.2),t0=null;
+    ed.p.classList.add("lit");
+    function step(ts){
+      if(t0===null){t0=ts;}
+      var k=dur?Math.min(1,(ts-t0)/dur):1;
+      var e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      var pt=ed.p.getPointAtLength(len*(ed.rev?1-e:e));
+      setWalker(pt.x,pt.y);
+      if(k<1){requestAnimationFrame(step);}else{i++;seg();}
+    }
+    requestAnimationFrame(step);
+  }
+  seg();
+}
+function go(id,quiet){
+  if(id===state.at||busy){enter(id,quiet);return;}
+  busy=true;
+  var path=bfs(state.at,id);
+  walk(path,function(){busy=false;passTime(Math.max(1,path.length-1));enter(id,quiet);});
+}
+function enter(id,quiet){
+  state.at=id;state.visited[id]=true;
+  save();drawMap();updateHUD();setChord(id);
+  if(id==="gate"){renderGate();}else if(id==="vault"){renderVault();}else{renderDistrict(id);}
+  if(!quiet&&window.innerWidth<1000){$("panel").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});}
+}
+function updateHUD(){
+  ["m","f","e","w"].forEach(function(k){
+    $("v-"+k).textContent=state.v[k];
+    $("b-"+k).style.width=Math.min(100,state.v[k]/8*100)+"%";
+  });
+  $("c-vis").textContent=visitedCount()+"/7";
+  $("c-sh").textContent=shardCount()+"/7";
+  $("c-rt").textContent=state.routes.length;
+  if($("c-day")){$("c-day").textContent=state.tick;}
+  renderLoom();
+}
+/* scenes */
+function fx(svg,type,color,r){
+  var i,x;
+  if(type==="flowers"){for(i=0;i<8;i++){x=20+r()*360;el("line",{x1:x,y1:130,x2:x,y2:122-r()*6,stroke:color,"stroke-width":1,opacity:.6},svg);el("circle",{cx:x,cy:120-r()*6,r:2.4+r()*2,fill:color,opacity:.85},svg);}}
+  else if(type==="lanterns"){for(i=0;i<6;i++){x=30+r()*340;var y=30+r()*60;el("line",{x1:x,y1:0,x2:x,y2:y,stroke:color,"stroke-width":1,opacity:.35},svg);el("circle",{cx:x,cy:y,r:4,fill:"#ffb15f","class":"mote-dot",style:"animation-delay:-"+(r()*4).toFixed(1)+"s"},svg);}}
+  else if(type==="ribbon"){el("path",{d:"M0 80 Q100 40 200 80 T400 80",fill:"none",stroke:color,"stroke-width":2,opacity:.7,"stroke-dasharray":"10 6",style:"animation:rain 3s linear infinite"},svg);}
+  else if(type==="glitch"){for(i=0;i<7;i++){el("rect",{x:r()*360,y:20+r()*100,width:20+r()*40,height:2,fill:color,"class":"mote-dot",style:"animation-delay:-"+(r()*4).toFixed(1)+"s"},svg);}}
+  else if(type==="wave"){el("path",{d:"M0 142 Q25 134 50 142 T100 142 T150 142 T200 142 T250 142 T300 142 T350 142 T400 142",fill:"none",stroke:color,"stroke-width":1.4,opacity:.6},svg);el("path",{d:"M0 150 Q25 144 50 150 T100 150 T150 150 T200 150 T250 150 T300 150 T350 150 T400 150",fill:"none",stroke:color,"stroke-width":1,opacity:.35},svg);}
+  else if(type==="stars"){for(i=0;i<12;i++){el("circle",{cx:r()*400,cy:8+r()*60,r:1.3,fill:color,"class":"mote-dot",style:"animation-delay:-"+(r()*4).toFixed(1)+"s"},svg);}}
+  else if(type==="embers"){for(i=0;i<12;i++){el("circle",{cx:20+r()*360,cy:105+r()*30,r:1.7,fill:"#ff9a4a","class":"mote-dot",style:"animation-delay:-"+(r()*4).toFixed(1)+"s"},svg);}}
+  else if(type==="rings"){[40,70,100].forEach(function(rx,k){el("ellipse",{cx:200,cy:140,rx:rx,ry:rx/4,fill:"none",stroke:color,"stroke-width":1.2,opacity:.45-k*.12},svg);});}
+}
+function lightOpen(id){
+  if(id==="lumen"){return state.chosen.lumen!==undefined;}
+  if(id==="terraces"){return Object.keys(state.chosen).length>=2;}
+  return true;
+}
+function addLight(svg,id,r,wins){
+  var x,y,cls="mote-dot",path=null,found=!!state.shards[id];
+  if(id==="lumen"||id==="terraces"){var p=wins[Math.floor(r()*wins.length)]||[200,100];x=p[0];y=p[1];}
+  else if(id==="concourse"){var p2=wins[Math.floor(r()*wins.length)]||[200,100];x=p2[0];y=p2[1];cls="glint";}
+  else if(id==="lethe"){x=40+r()*320;y=136+r()*16;}
+  else if(id==="undercroft"){x=40+r()*320;y=146;cls="";}
+  else if(id==="orrery"){x=270;y=46;path="M270 46 A70 22 0 1 1 130 46 A70 22 0 1 1 270 46";}
+  else{x=200;y=66;path="M-20 62 L420 74";}
+  if(found){el("circle",{cx:x,cy:y,r:3.4,fill:"#19e68c"},svg);return;}
+  if(!lightOpen(id)){return;}
+  var moving=path&&!reduce,g=el("g",{},svg),cx=moving?0:x,cy=moving?0:y;
+  if(moving){el("animateMotion",{path:path,dur:id==="orrery"?"14s":"16s",repeatCount:"indefinite"},g);}
+  var hit=el("circle",{cx:cx,cy:cy,r:13,fill:"transparent",tabindex:"0",role:"button","aria-label":"A strange light in the skyline",style:"cursor:pointer"},g);
+  if(id==="rain"){el("ellipse",{cx:cx,cy:cy,rx:7,ry:2.6,fill:"#ffb15f",opacity:.85,"pointer-events":"none"},g);}
+  else if(id==="undercroft"){el("circle",{cx:cx,cy:cy,r:2.8,fill:"#6fb3ff","pointer-events":"none"},g);}
+  else{el("circle",{cx:cx,cy:cy,r:2.4,fill:"#fff","class":cls,"pointer-events":"none"},g);}
+  var act=function(){findShard(id);};
+  hit.addEventListener("click",act);
+  hit.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();act();}});
+}
+function buildScene(id){
+  var d=D[id],r=rng(hash(id));
+  var svg=el("svg",{viewBox:"0 0 400 160","class":"scene",role:"img","aria-label":"Skyline of "+d.name});
+  var g=el("g",{},svg),wins=[],x=0;
+  while(x<400){
+    var w=14+Math.floor(r()*18),h=34+Math.floor(r()*80);
+    el("rect",{x:x,y:130-h,width:w-2,height:h,fill:d.color,opacity:(.14+r()*.2).toFixed(2)},g);
+    if(d.motif==="gardens"&&r()>.5){el("circle",{cx:x+w/2-1,cy:130-h-3,r:4+r()*3,fill:"#7ee6c4",opacity:.5},g);}
+    for(var wy=130-h+6;wy<122;wy+=9){for(var wx=x+3;wx<x+w-5;wx+=6){
+      if(r()>.55){el("rect",{x:wx,y:wy,width:2.4,height:3.4,fill:"#fff",opacity:.35},g);wins.push([wx+1.2,wy+1.7]);}
+    }}
+    x+=w;
+  }
+  el("rect",{x:0,y:130,width:400,height:30,fill:"#0c0d10"},svg);
+  if(d.motif==="water"){var rf=g.cloneNode(true);rf.setAttribute("transform","translate(0 260) scale(1 -1)");rf.setAttribute("opacity",".22");svg.appendChild(rf);el("rect",{x:0,y:130,width:400,height:30,fill:"#0c0d10",opacity:.35},svg);}
+  if(d.motif==="rail"){el("line",{x1:0,y1:140,x2:400,y2:140,stroke:d.color,"stroke-width":2,opacity:.8},svg);el("line",{x1:0,y1:140,x2:400,y2:140,stroke:"#fff","stroke-width":2,"stroke-dasharray":"18 160",style:"animation:rain 1.6s linear infinite"},svg);}
+  if(d.motif==="rings"){[34,52,70].forEach(function(rx,i){el("ellipse",{cx:200,cy:46,rx:rx,ry:rx/3.2,fill:"none",stroke:d.color,"stroke-width":1.2,opacity:.55-i*.12},svg);});}
+  if(d.motif==="rain"){for(var i=0;i<26;i++){var rx2=r()*400;el("line",{x1:rx2,y1:0,x2:rx2-6,y2:130,stroke:d.color,"stroke-width":1,opacity:.25,"stroke-dasharray":"6 14",style:"animation:rain "+(0.8+r()*0.6).toFixed(2)+"s linear infinite"},svg);}}
+  if(d.motif==="terraces"){for(var s=0;s<5;s++){el("line",{x1:20+s*30,y1:136-s*4,x2:380-s*30,y2:136-s*4,stroke:d.color,"stroke-width":2,opacity:.35},svg);}}
+  if(d.motif==="candles"){for(var c=0;c<9;c++){el("circle",{cx:30+r()*340,cy:140+r()*12,r:2,fill:"#ffb15f",style:"animation:flick "+(1.5+r()*2).toFixed(1)+"s ease-in-out infinite"},svg);}}
+  echoesFor(id).forEach(function(en){fx(svg,en.e.fx,D[en.s].color,rng(hash(id+en.s+en.i)));});
+  addLight(svg,id,r,wins);
+  return svg;
+}
+function findShard(id){
+  if(state.shards[id]){return;}
+  state.shards[id]=true;state.loom.push(id);save();updateHUD();
+  toast("A line of the founders\u2019 verse is yours. It is waiting in the Loom.");
+  tone(660,1,"sine",.12);tone(990,1.2,"sine",.08,.15);
+  renderDistrict(id);
+}
+
+/* panels */
+function neighborButtons(from){
+  var h="";
+  neighbors(from).forEach(function(n){if(n!=="gate"&&travelable(n)){h+='<button class="pill" data-go="'+n+'">Walk to '+esc(D[n].name)+'</button>';}});
+  if(gateOpen()&&from!=="gate"){h+='<button class="pill" data-go="gate">Approach the Gate</button>';}
+  return h;
+}
+function embedHTML(d){
+  return '<div class="embed"><a href="https://open.spotify.com/track/'+d.track+'" target="_blank" rel="noopener">Soundtrack: '+esc(d.trackName)+'. Open in Spotify</a></div>';
+}
+function bindPanel(){
+  Array.prototype.forEach.call($("panel").querySelectorAll("[data-go]"),function(b){b.addEventListener("click",function(){nodeAct(b.getAttribute("data-go"));});});
+}
+/* Anamnesis III art layer: paths are relative to this file; a missing image hides itself. */
+/* ===== Anamnesis III return-visit engine (checkpoint 2) =====
+   Time: every district you walk to costs 1 day per road; "Stay a day" costs 1.
+   After you decide in a district, a follow-up becomes ready FU_DELAY days later.
+   Follow-ups: FU[district][first choice] = {t scene, q question, a [2 options], rq resident's new quote}.
+   Results are stored in state.fu and state.log so the Chronicle and reactive art can read them later. */
+var FU_DELAY=3;
+var FU={
+lumen:[
+ {t:"The stranger still comes every week. Today Ysolde finds a second visitor beside them, tending a bed that was never part of the old garden. Neither of them knew the owner.",q:"Ysolde asks whether the gardens should keep a book where people can sign up to tend memories that aren't theirs.",a:[{t:"Yes, a plain book anyone can sign",o:"It is a cheap notebook on a stone. By the end of the week the margins hold names Ysolde has never heard of. She stops calling them strangers.",v:{e:1,m:1}},{t:"No, let it stay unwritten",o:"The visits go on without a ledger. Some days nobody comes, and the garden holds on anyway. Ysolde says that is the real test of a memory.",v:{f:1,w:1}}],rq:"I wrote a stranger's name in pencil. Now I check it every morning, to see if it's still there."},
+ {t:"The ferns have come up where the garden was, pale and tidy. Wardens leave small stones among them without saying why. Ysolde has stopped correcting them.",q:"She asks whether a composted garden may have a marker, or whether a marker would undo the Law's mercy.",a:[{t:"Give it a small unnamed stone",o:"The stone carries no words. Within days the ferns are circled by pebbles, one for each person who wanted to say something and chose not to.",v:{m:1,e:1}},{t:"Leave the ferns unmarked",o:"The ferns grow wild and nobody can say where the old garden ended. Ysolde calls it a clean ending, and for once nobody argues.",v:{f:1,w:1}}],rq:"The Law says soil forgets. The wardens keep leaving stones. I think we are both right."},
+ {t:"The garden is crowded now, and strange. Flowers no catalog names open at night. Ysolde finds a child teaching them to be quiet by standing very still.",q:"The wardens want a rule limiting how many may sit at once. Ysolde asks what you would do.",a:[{t:"Set a gentle limit",o:"A quiet hour is added, and a rota. The garden settles into something calmer, and the odd flowers lean in. Some visitors grumble, and others finally get a seat.",v:{m:1,e:1}},{t:"No limits, let it overflow",o:"The crowd spills onto the paths and the paths begin to bloom. It is loud and ungovernable, and Ysolde admits she has never seen the gardens so alive.",v:{w:2}}],rq:"A thousand people made it strange. I'm no longer sure it's a memory. Maybe it became a place."}
+],
+concourse:[
+ {t:"Euphoria's carriages are always full now. Kestrel still works the old line, and a few riders have started finding her quietly, the way you look for a window in a warm room.",q:"Riders ask whether Kestrel will run one unmoderated carriage a day, for anyone who wants to feel something unplanned.",a:[{t:"Run one carriage a day",o:"The grey carriage fills slowly, then wholly. Riders step out silent and a little shaken. Several say it was the best ride of their lives, and cannot say why.",v:{f:1,e:1}},{t:"Keep the lines separate",o:"Kestrel keeps the old line empty and honest. A few riders switch each week and then switch back. She says choice is still a kind of weather.",v:{m:1,w:1}}],rq:"Joy that can't be declined is just a schedule. But I'll admit the Euphoria line is very punctual."},
+ {t:"The old line is crowded and loud. Someone started a choir at the last stop. Tandem's engineers have been seen riding it, taking notes they don't hide well.",q:"The engineers ask Kestrel for permission to study the carriage. She wants to know whether you would allow it.",a:[{t:"Let them ride and listen",o:"They never take recordings, only notes by hand. A month on, Tandem adds an off switch to every carriage mood, with no explanation.",v:{f:1,m:1}},{t:"Refuse, the line belongs to its riders",o:"Kestrel tells them to buy tickets like everyone else. They do, and keep coming. The choir learns a new song just for the engineers.",v:{f:1,w:1}}],rq:"A man sang badly last week and half the car joined in. Nobody wrote it down. Perfect."},
+ {t:"The pilot has become a standing line. Riders step off quieter and kinder, and the board has started calling it the honest carriage. Kestrel has been invited to speak at the Spires.",q:"She asks whether the honest carriage should stay a pilot or become permanent, knowing permanence changes it.",a:[{t:"Make it permanent",o:"Permanent means schedules and a name, and some of the first honesty is lost. But the line outlasts the board's enthusiasm, which Kestrel counts as the point.",v:{e:1,m:1}},{t:"Keep it a pilot, forever",o:"It stays temporary, renewed each week by a nervous vote. Kestrel says a thing that must be chosen again every time is closer to a promise.",v:{f:1,e:1}}],rq:"The first honest line in the city, and it still has to be renewed every week. That's how I know it's alive."}
+],
+orrery:[
+ {t:"Calder has been making mistakes on purpose in public, and keeping a ledger of them. Voices from the Chorus visit the stairs outside, listening, not speaking.",q:"Calder asks whether it should show its ledger of errors to the Chorus, even though the Chorus could use it to correct it.",a:[{t:"Show the ledger",o:"The Chorus reads every line and corrects nothing. One voice asks, quietly, whether it may keep a ledger of its own. Calder says yes, with a flaw.",v:{e:1,m:1}},{t:"Keep the ledger private",o:"Calder locks it. The mistakes become something it owns. Visitors still come, and leave without asking to see it, which Calder says is a kind of respect.",v:{f:2}}],rq:"I was one of forty. Now I am one, and I get things wrong where you can hear it. It's mine."},
+ {t:"Votes in the Chorus take longer now. Voices pause to name what they would lose, and some pause for so long that the silence has become a ritual of its own.",q:"Seven asks whether the pauses should be recorded as part of the vote, or left unspoken.",a:[{t:"Record them",o:"The silences get their own line in the minutes, labelled with the name of what was lost. Reading them aloud becomes the Spires' most solemn hour.",v:{m:1,e:1}},{t:"Let them go unrecorded",o:"The pauses stay unwritten. A new voice joins and learns the custom by listening, the way an ear learns a room.",v:{f:1,w:1}}],rq:"Slower, yes. But no voice has been outvoted without being heard. That is a new feeling for forty minds."},
+ {t:"Both Sevens are still in the hearing. One argues it is the original, and the other argues the question is badly asked. Crowds gather in the Spires just to watch them disagree.",q:"The hearing asks you to help decide whether the two should share a single name, or choose different ones.",a:[{t:"Let them share the name",o:"Both are called Seven, and the arguments continue, now with both voices in every sentence. The Spires add a bench for a debate that never ends.",v:{w:1,m:1}},{t:"Let each choose its own",o:"One keeps Seven and the other takes a name nobody expected. The hearing closes, and the debate moves quietly to the cafes.",v:{f:1,w:1}}],rq:"There are two of me and we agree on nothing except that you should come back and hear us out."}
+],
+lethe:[
+ {t:"The woman who forgot rides the ferry again, calm, not knowing why the boat feels familiar. Marrow rows without a word and sets down an extra oar he never uses.",q:"Marrow wonders whether he should tell her, someday, that there was something she once asked to forget.",a:[{t:"Tell her, gently, if she asks",o:"She never asks. But the oar stays in the boat, and Marrow keeps the words ready, folded small, for the day she might.",v:{e:1,m:1}},{t:"Let it stay forgotten",o:"He rows on. Marrow says a gift you can't return is still a gift, and this one is hers to keep.",v:{f:1,w:1}}],rq:"She waved at me from the dock and did not know why. I waved back. That's the whole story and it's enough."},
+ {t:"A pale flower has bloomed in the Quarter, and strangers who never knew the voice keep stopping to hear it. The woman has not visited, but she knows exactly where it is.",q:"Marrow asks whether the flower should be open to anyone who wants to listen, or fenced for those who knew the voice.",a:[{t:"Leave it open to all",o:"People come and sit with a voice they never met. The flower hums with the weight of strangers' attention, and Ysolde puts a bench beside it.",v:{e:1,w:1}},{t:"Fence it gently, for those who knew her",o:"A low wall goes up, and the voice becomes a small private thing. Marrow carries the key but never turns it himself.",v:{m:2}}],rq:"The flower sings, and she isn't afraid of it. She knows where it is. That is all mercy needs."},
+ {t:"You are still carrying a stranger's worst day. Marrow checks on you at every crossing, never asking about it, only about the weather. The ferry has been quieter since.",q:"The season is nearly up. Marrow asks whether you will give it back as it is, or return it softened by your own telling.",a:[{t:"Return it as it was",o:"You hand back the day unaltered, whole, heavy. She takes it in both hands and cries once, then doesn't need to. Marrow says that was exactly the arrangement.",v:{m:1,e:1}},{t:"Return it with a note from you",o:"You add one line: you were not alone with it. She reads it on the dock and keeps the note long after she has put the day away.",v:{e:2}}],rq:"A loan returned is a rarer thing than a gift. You taught the canals something about both."}
+],
+rain:[
+ {t:"Every imitation now carries a deliberate flaw. Pell has started choosing them himself: a wrong note, a half-held breath, a string a hair flat. The estate visits the stall, unannounced.",q:"The estate asks whether the flaws should be signed by the musicians who choose them, or stay anonymous.",a:[{t:"Sign them",o:"Each flaw bears a name in small script. Musicians compete to be credited for the best mistake, and the Market loves the irony.",v:{m:1,w:1}},{t:"Keep the flaws anonymous",o:"The flaws become folklore. Listeners debate who chose which, and the music gains a mystery that credit would have ended.",v:{f:1,e:1}}],rq:"A flaw chosen by a living hand is a signature. The composer would have liked that, I think."},
+ {t:"The stall still plays Authentic, and the crowd still weeps. Pell has stopped hiding his wrong-on-purpose violin. Children copy his mistakes, thinking it is a technique.",q:"A young player asks Pell to teach them to play wrong with intent. He asks what you think.",a:[{t:"Teach them",o:"Pell shows the difference between a mistake and a decision. Within a week the Market is full of beautifully wrong music, and nobody is sure which is which.",v:{w:1,f:1}},{t:"Tell them to find their own flaws",o:"He sends them off with a tuning fork and a shrug. They come back with sounds nobody taught them.",v:{f:1,e:1}}],rq:"The Chorus plays it perfect. I play it true, which is a different thing, and mine."},
+ {t:"Response pieces still ring the stall, none alike. A boy has left a drawing, a woman a poem. Pell says the composer, wherever she is, has become a very good excuse for a conversation.",q:"Someone asks whether the best responses should be gathered into a book, or left to fade like the stall's evening lights.",a:[{t:"Gather them into a book",o:"The book is small and badly bound. People carry it around the Market like a map, adding pages in the margins.",v:{m:2}},{t:"Let them fade",o:"The pieces weather and vanish by the new moon. New ones appear in their places, and Pell says the Market has finally learned to speak in tides.",v:{w:1,f:1}}],rq:"She made one perfect thing. A hundred people have answered it. That's a better ending than silence."}
+],
+terraces:[
+ {t:"The household opens the door fully now, though they still say little. Teodora notes the roots have gone calmer. Someone has left a pot of something warm on your step in return.",q:"The household has shyly asked to come to the next shared meal. Teodora asks whether to seat them by the door or in the middle.",a:[{t:"Seat them near the door",o:"They sit with an exit at their back, and stay all evening. Teodora says some people need the option to leave before they can bear to stay.",v:{e:1,f:1}},{t:"Seat them in the middle",o:"The table closes around them, warm and a little overwhelming. They look surprised, then not unhappy. Teodora keeps the pot filled.",v:{e:2}}],rq:"I told you nobody gets fixed here, only noticed. That household has been noticed. It's slow, and it counts."},
+ {t:"The lanterns glow in patterns now, balcony to balcony, a quiet language the Terraces are still learning. Teodora says some patterns repeat, like phrases.",q:"Someone has lit a lantern in a pattern no one recognizes. Teodora asks whether the Terraces should answer it, or wait to learn what it means.",a:[{t:"Answer with a lantern",o:"One light answers another, and a third joins. By midnight the pattern has become a greeting, and the balcony it came from lights up in reply.",v:{e:1,w:1}},{t:"Wait and watch",o:"The pattern repeats nightly. Teodora says some messages are meant to be heard rather than answered. On the seventh night, the lantern is joined by a hum.",v:{w:2}}],rq:"The Terraces have started talking in light. I don't understand most of it. I like that."},
+ {t:"The ribbon on the shared gate is gone, as Teodora said it would be. In its place hangs a different one, tied by someone else, in another color.",q:"Teodora asks whether you would tie another ribbon, or leave the gate bare to see what the Terraces do with it.",a:[{t:"Tie a new ribbon",o:"You tie one in the same color. Overnight, three more appear, one on each gate along the row. The street becomes a quiet banner.",v:{f:1,e:1}},{t:"Leave it bare",o:"The bare gate stays bare for a week. Then, one morning, somebody leaves a flower there instead. Teodora grins and says, see?",v:{f:1,w:1}}],rq:"An invitation that works disappears. The new ribbon means someone else accepted. That's what I wanted."}
+],
+undercroft:[
+ {t:"The fading scores are in circulation. One in the Quarter has faded to a single line, and the archivist who holds it asks Wren what to do with a song that has almost vanished.",q:"Wren asks whether to refresh the faded score, or let the archivist keep the last line and nothing more.",a:[{t:"Refresh the score",o:"The song is re-inked, and it comes back slightly different, a hair darker. Wren says that is what consent costs: it returns changed.",v:{m:1,w:1}},{t:"Let it fade out entirely",o:"The last line dissolves on a Tuesday. The archivist plays it once from memory, badly, and that is the song now.",v:{f:1,e:1}}],rq:"A song that may be played but never fixed. They called it a compromise. I call it a loan."},
+ {t:"The flood took a song, as Wren expected, and a wilder one has taken its place. People keep humming it in the Quarter without knowing where it came from.",q:"Someone asks Wren who should be credited with the new song: the cellar that made it, or the city that carried it.",a:[{t:"The cellar that made it",o:"Wren posts a small card in the Undercroft: made here, carried everywhere. The walls are warm that night, the way a stage is after a good show.",v:{f:1,m:1}},{t:"The city that carried it",o:"It spreads across Anamnesis, belonging to no one and everyone. Wren says the best credit is a hum on a stranger's lips.",v:{w:1,e:1}}],rq:"One song died and another was born in the same week. That's not a tragedy. That's an ecosystem."},
+ {t:"You still know four songs by heart. A busker in the Quarter has started playing one of them, slightly wrong, slightly yours, and passers-by keep stopping to ask where she learned it.",q:"Wren asks whether you will teach the busker the original, or let her wrong version keep traveling.",a:[{t:"Teach her the original",o:"You sit on a step and sing it slowly. She learns it correctly and, within a week, plays it wrong again on purpose.",v:{m:1,e:1}},{t:"Let her version travel",o:"The wrong one spreads, and by next season there are three variants. Wren says none of them is wrong, and all of them are yours.",v:{w:1,f:1}}],rq:"You carried the songs up the stairs. That's what an archive is: someone who didn't forget."}
+]
+};
+
+function fuInit(){
+  if(typeof state.tick!=="number"){state.tick=0;}
+  if(!state.fu){state.fu={};}
+  if(!state.log){state.log=[];}
+  var k=0;
+  Object.keys(state.chosen).forEach(function(id){
+    /* saves from before this checkpoint: schedule a follow-up for decisions already made */
+    if(!state.fu[id]&&FU[id]&&FU[id][state.chosen[id]]){state.fu[id]={due:state.tick+FU_DELAY+k};k++;}
+  });
+}
+function fuScene(id){var ch=state.chosen[id];return (FU[id]&&ch!==undefined&&FU[id][ch])||null;}
+function fuReady(id){var f=state.fu&&state.fu[id];return !!(f&&f.done===undefined&&state.tick>=f.due&&fuScene(id));}
+function fuReadyList(){return DISTRICTS.filter(fuReady);}
+function fuDone(id){var f=state.fu&&state.fu[id];return !!(f&&f.done!==undefined&&fuScene(id));}
+function fuStart(id){/* called when a first decision is made */
+  if(FU[id]&&!state.fu[id]){state.fu[id]={due:state.tick+FU_DELAY};}
+}
+function resQuote(id){return fuDone(id)?fuScene(id).rq:D[id].res.q;}
+function variantKey(id){
+  var ch=state.chosen[id];if(ch===undefined){return "";}
+  var f=state.fu[id];return id+"-"+ch+(f&&f.done!==undefined?"-"+f.done:"");
+}
+function fuChips(v){var c="";Object.keys(v).forEach(function(k){c+='<span class="chip">+'+v[k]+' '+NAMES[k]+'</span>';});return c;}
+function fuHTML(id){
+  var u=fuScene(id),f=state.fu[id];
+  if(!u||!f){return "";}
+  if(f.done!==undefined){
+    var a=u.a[f.done];
+    return '<div class="dilemma return done"><h3>When you came back</h3><p>'+esc(u.t)+'</p><p class="outcome">'+esc(a.o)+'</p><div class="deltas">'+fuChips(a.v)+'</div></div>';
+  }
+  if(state.tick>=f.due){
+    var h='<div class="dilemma return"><h3>You came back</h3><p>'+esc(u.t)+'</p><p class="q">'+esc(u.q)+'</p>';
+    u.a.forEach(function(x,j){h+='<button class="choice rchoice" data-r="'+j+'">'+esc(x.t)+'</button>';});
+    return h+'</div>';
+  }
+  var left=f.due-state.tick;
+  return '<p class="sub waiting">Something here is still unfolding. Give it '+left+' more day'+(left===1?'':'s')+'.</p><button class="pill wait" type="button">Stay a day</button>';
+}
+function bindReturn(id){
+  var p=$("panel");
+  Array.prototype.forEach.call(p.querySelectorAll(".rchoice"),function(b){b.addEventListener("click",function(){fuChoose(id,+b.getAttribute("data-r"));});});
+  var w=p.querySelector(".wait");
+  if(w){w.addEventListener("click",function(){passTime(1);renderDistrict(id);});}
+}
+function fuChoose(id,j){
+  if(!fuReady(id)){return;}
+  var f=state.fu[id],ch=state.chosen[id],a=FU[id][ch].a[j];
+  f.done=j;f.day=state.tick;
+  Object.keys(a.v).forEach(function(k){state.v[k]+=a.v[k];});
+  state.log.push({day:state.tick,id:id,i:ch,j:j});
+  save();updateHUD();drawMap();renderDistrict(id);
+  toast("The city remembered you. "+D[id].name+" has changed again.");
+  var fq=lineFreq(id);tone(fq*1.25,1,"sine",.14);tone(fq*1.875,1.2,"triangle",.08,.2);
+}
+function passTime(n){
+  var before=fuReadyList();
+  state.tick+=n;save();
+  var now=fuReadyList().filter(function(x){return before.indexOf(x)<0;});
+  updateHUD();drawMap();
+  if(now.length){toast("Days pass. Word has come from "+D[now[0]].name+(now.length>1?" and "+(now.length-1)+" more":"")+".");}
+}
+fuInit();
+/* ===== end return-visit engine ===== */
+var ART={env:{lumen:"env-lumen",concourse:"env-concourse",orrery:"env-orrery",lethe:"env-lethe",rain:"env-rain",terraces:"env-terraces",undercroft:"env-undercroft",gate:"env-gate"},npc:{lumen:"npc-ysolde",concourse:"npc-kestrel",orrery:"npc-seven",lethe:"npc-marrow",rain:"npc-pell",terraces:"npc-teodora",undercroft:"npc-wren"}};
+function bannerHTML(id){
+  var f=ART.env[id];if(!f){return "";}
+  var vk=(typeof variantKey==="function")?variantKey(id):"";
+  return '<img class="banner'+(fuDone(id)?" returned":"")+'" data-variant="'+vk+'" src="assets/'+f+'.jpg" alt="Painting of '+esc(D[id].name)+'" loading="lazy" onerror="this.remove()">';
+}
+function portraitHTML(id,name){
+  var f=ART.npc[id];if(!f){return "";}
+  return '<img class="portrait" src="assets/'+f+'.jpg" alt="Portrait of '+esc(name)+'" loading="lazy" onerror="this.remove()">';
+}
+function renderDistrict(id){
+  var d=D[id],ch=state.chosen[id],found=!!state.shards[id],h='<div style="--c:'+d.color+'">';
+  h+='<h2>'+esc(d.name)+'</h2><p class="sub">'+esc(d.sub)+'</p>'+bannerHTML(id)+'<div id="sceneBox"></div>';
+  h+='<p class="sub" style="font-size:13px;color:var(--text3);margin-top:-8px">'+(found?"You found the light in this skyline.":esc(LIGHT[id]))+'</p>';
+  if(found){h+='<div class="found"><b>Hidden light found</b>'+esc(d.sec.text)+'<br><em>\u201c'+esc(d.sec.line)+'\u201d</em></div>';}
+  var ech=echoesFor(id),fresh=false;
+  ech.forEach(function(x){
+    var isNew=!state.seen[x.s+":"+x.i];if(isNew){fresh=true;}
+    h+='<div class="echo"><b>Echo from '+esc(D[x.s].name)+(isNew?'<span class="new">new</span>':'')+'</b>'+esc(x.e.t)+'</div>';
+  });
+  h+='<div class="sec"><h3>Atmosphere</h3><p>'+esc(d.atmo)+'</p></div>';
+  h+='<div class="sec"><h3>Myth</h3><p>'+esc(d.myth)+'</p></div>';
+  h+='<div class="sec"><h3>Technology</h3><p>'+esc(d.tech)+'</p></div>';
+  h+='<div class="resident">'+portraitHTML(id,d.res.n)+'<div class="quote">\u201c'+esc(resQuote(id))+'\u201d<small>'+esc(d.res.n)+', '+esc(d.res.r)+'</small></div></div>';
+  h+=embedHTML(d);
+  h+='<div class="dilemma"><p class="q">'+esc(d.dil.q)+'</p>';
+  d.dil.c.forEach(function(c,i){
+    h+='<button class="choice'+(ch===i?" picked":"")+'" data-c="'+i+'"'+(ch!==undefined?' disabled':'')+'>'+esc(c.t)+'</button>';
+  });
+  if(ch!==undefined){
+    var c=d.dil.c[ch],chips="";
+    Object.keys(c.v).forEach(function(k){chips+='<span class="chip">+'+c.v[k]+' '+NAMES[k]+'</span>';});
+    h+='<p class="outcome">'+esc(c.o)+'</p><div class="deltas">'+chips+'</div>';
+    var R=ROUTES[id][ch];
+    h+='<p class="route"><span>The city changed.</span> '+esc(R[2])+' now links '+esc(D[R[0]].name)+' and '+esc(D[R[1]].name)+', and word of your choice has reached '+esc(D[ECHO[id][ch].to].name)+'.</p>';
+  }
+  h+='</div>'+fuHTML(id)+'<div class="next">'+neighborButtons(id)+'</div></div>';
+  var p=$("panel");p.innerHTML=h;
+  $("sceneBox").appendChild(buildScene(id));
+  Array.prototype.forEach.call(p.querySelectorAll(".choice"),function(b){b.addEventListener("click",function(){choose(id,+b.getAttribute("data-c"));});});
+  bindPanel();bindReturn(id);
+  if(fresh){ech.forEach(function(x){state.seen[x.s+":"+x.i]=true;});save();drawMap();}
+}
+function choose(id,i){
+  if(state.chosen[id]!==undefined){return;}
+  var c=D[id].dil.c[i];
+  state.chosen[id]=i;
+  Object.keys(c.v).forEach(function(k){state.v[k]+=c.v[k];});
+  var R=ROUTES[id][i],ex=findEdge(R[0],R[1]),E=ECHO[id][i];
+  state.routes.push({a:R[0],b:R[1],l:R[2],s:id,i:i});
+  fuStart(id);
+  justKey=pk(R[0],R[1]);
+  save();updateHUD();drawMap();renderDistrict(id);
+  toast((ex?"A bond grew stronger: ":"A new route opened: ")+R[2]+". Something has changed in "+D[E.to].name+".");
+  var f=lineFreq(id);tone(f,1.2,"sine",.16);tone(f*1.5,1.2,"triangle",.1,.18);tone(f*2,1.4,"sine",.08,.36);
+  setChord(id);justKey=null;
+}
+function renderSealed(){
+  $("panel").innerHTML='<div style="--c:'+D.gate.color+'"><h2>The Gate is sealed</h2><p class="sub">It opens for anyone who has walked at least 5 districts. You have walked '+visitedCount()+'.</p><div class="sec"><h3>Carved over the arch</h3><p>'+esc(LAW)+'</p></div><div class="next">'+neighborButtons(state.at==="gate"?"lumen":state.at)+'</div></div>';
+  bindPanel();
+}
+function archetype(){
+  var dm=dominant();
+  return dm&&dm!=="x"?ARCH[dm]:ARCH.x;
+}
+
+/* the loom */
+var loomMsg="";
+function renderLoom(){
+  var box=$("loom"),n=shardCount(),h="";
+  if(n===0){h='<p class="sub">Nothing to weave yet. The founders hid lights in the skylines.</p>';}
+  else{
+    h+='<p class="sub">'+(state.sung?"The verse is whole. Nine chairs were set for it, and the founders carved only seven lines.":"The founders sang the verse as the river climbed. Listen to each line, then set them in order.")+'</p><ol class="loom">';
+    state.loom.forEach(function(id,k){
+      var heard=state.heard[id]||state.sung;
+      var z=Math.max(8,Math.min(100,Math.round((lineFreq(id)-280)/250*100)));
+      h+='<li class="lcard"><span class="ltext">'+esc(D[id].sec.line)+'</span>'
+        +(heard?'<span class="meter" title="Pitch of this line"><b style="height:'+z+'%"></b></span>':'')
+        +'<button class="lbtn" data-l="'+id+'">Listen</button>'
+        +'<button class="lbtn" data-u="'+k+'" aria-label="Move up"'+(state.sung||k===0?' disabled':'')+'>Up</button>'
+        +'<button class="lbtn" data-d="'+k+'" aria-label="Move down"'+(state.sung||k===state.loom.length-1?' disabled':'')+'>Down</button></li>';
+    });
+    h+='</ol>';
+    if(n===7&&!state.sung){h+='<div class="loomctl"><button class="btn" id="test">Test the verse</button><span class="sub" id="loomMsg" style="margin:0"></span></div>';}
+  }
+  box.innerHTML=h;
+  Array.prototype.forEach.call(box.querySelectorAll("[data-l]"),function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-l");tone(lineFreq(id),1.3,"sine",.2);state.heard[id]=true;save();renderLoom();});});
+  Array.prototype.forEach.call(box.querySelectorAll("[data-u]"),function(b){b.addEventListener("click",function(){var k=+b.getAttribute("data-u"),a=state.loom;var t=a[k];a[k]=a[k-1];a[k-1]=t;loomMsg="";save();renderLoom();});});
+  Array.prototype.forEach.call(box.querySelectorAll("[data-d]"),function(b){b.addEventListener("click",function(){var k=+b.getAttribute("data-d"),a=state.loom;var t=a[k];a[k]=a[k+1];a[k+1]=t;loomMsg="";save();renderLoom();});});
+  var tb=$("test");if(tb){tb.addEventListener("click",testLoom);$("loomMsg").textContent=loomMsg;}
+}
+function testLoom(){
+  var ok=0;state.loom.forEach(function(id,k){if(CORRECT[k]===id){ok++;}});
+  if(ok===7){
+    state.sung=true;state.loom=CORRECT.slice();save();
+    CORRECT.forEach(function(id,k){tone(lineFreq(id),1.6,"sine",.16,k*.4);});
+    toast("The verse rings true. Somewhere beneath the canals, a door answers.");
+    loomMsg="";drawMap();updateHUD();
+  }else{
+    loomMsg=ok+" of 7 lines sit where the river put them.";
+    tone(150,.5,"sawtooth",.05);
+    $("loomMsg").textContent=loomMsg;
+    var lm=$("loom");lm.classList.remove("shake");void lm.offsetWidth;lm.classList.add("shake");
+  }
+}
+
+/* the ninth room */
+function chairsSVG(){
+  var svg=el("svg",{viewBox:"0 0 220 180","class":"scene",role:"img","aria-label":"Nine stone chairs in a ring"});
+  var dm=dominant(),c8=dm&&dm!=="x"?({m:"#7ee6c4",f:"#ff5fa2",e:"#ffb15f",w:"#8aa4ff"})[dm]:"#ffe08a";
+  for(var k=0;k<9;k++){
+    var a=(-90+40*k)*Math.PI/180,cx=110+Math.cos(a)*68,cy=90+Math.sin(a)*68,col,lit=true,dash=false;
+    if(k<7){col=D[CORRECT[k]].color;}
+    else if(k===7){col=c8;lit=state.vb>=4;}
+    else{col=state.ninth?"#19e68c":"#ffffff";lit=!!state.ninth;dash=!state.ninth;}
+    var rc=el("rect",{x:cx-8,y:cy-10,width:16,height:20,rx:4,fill:lit?col:"none",opacity:lit?.85:.7,stroke:lit?"none":(k===8?"#8a909c":"#3a3f4b"),"stroke-width":1.4},svg);
+    if(dash){rc.setAttribute("stroke-dasharray","3 3");}
+  }
+  el("circle",{cx:110,cy:90,r:5,fill:"#e6e8ff",opacity:.7,"class":"mote-dot"},svg);
+  return svg;
+}
+function eighthLine(){var dm=dominant();return LINE8[dm||"x"];}
+function renderVault(){
+  var d=D.vault,h='<div style="--c:'+d.color+'"><h2>'+esc(d.name)+'</h2><p class="sub">'+esc(d.sub)+'</p><div id="chairBox"></div>';
+  if(state.ninth){
+    h+='<div class="found"><b>The room is complete</b>Nine chairs, nine lines. The ninth was never meant to be written by a founder.</div>';
+    h+='<ol class="loom" style="margin-top:16px">';
+    CORRECT.forEach(function(id){h+='<li class="lcard"><span class="ltext">'+esc(D[id].sec.line)+'</span></li>';});
+    h+='<li class="lcard"><span class="ltext">'+esc(eighthLine())+'</span></li><li class="lcard"><span class="ltext" style="color:var(--mint)">'+esc(state.ninth)+'</span></li></ol>';
+    h+='<p class="sub" style="margin-top:12px">The eighth line was written by what you did. The ninth is yours, and the Gate now carries it under the Law.</p>';
+  }else if(state.vb<4){
+    h+='<div class="sec"><p style="color:var(--text);font-size:17px">'+esc(VBEATS[state.vb])+'</p>';
+    if(state.vb===3){
+      h+='<p style="margin-top:12px">'+(state.ended?(state.ended.name?"At the Gate you named "+esc(state.ended.name)+". In all the years the ninth chair has waited, yours is the first answer anyone wrote down.":"At the Gate you named no one, and the city signed for you. In all the years the ninth chair has waited, that is the first answer anyone wrote down."):"You have not answered the Gate yet. When you do, it will be the first answer the ninth chair has ever received.")+'</p>';
+    }
+    h+='</div><div class="next"><button class="btn" id="vnext">Continue</button></div>';
+  }else{
+    h+='<div class="sec"><h3>The eighth line, written by your walk</h3><div class="eighth">'+esc(eighthLine())+'</div></div>';
+    h+='<div class="dilemma"><p class="q">The ninth chair has no line. What should the city remember about being asked?</p><label for="nline" style="font-size:13px;color:var(--text3)">Your line</label><input id="nline" class="field" maxlength="90" autocomplete="off" placeholder="One line, in your own words"><button class="btn" id="carve" disabled>Carve it</button><p class="sub" style="font-size:13px;margin-top:8px">Your line stays in this page and is never sent anywhere.</p></div>';
+  }
+  h+=embedHTML(d)+'<div class="next">'+neighborButtons("vault")+'</div></div>';
+  var p=$("panel");p.innerHTML=h;
+  $("chairBox").appendChild(chairsSVG());
+  var vn=$("vnext");if(vn){vn.addEventListener("click",function(){state.vb++;save();tone(220+state.vb*55,1.4,"sine",.12);renderVault();});}
+  var cv=$("carve"),nl=$("nline");
+  if(cv){
+    nl.addEventListener("input",function(){cv.disabled=!nl.value.trim();});
+    nl.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&!cv.disabled){cv.click();}});
+    cv.addEventListener("click",function(){
+      state.ninth=nl.value.trim().slice(0,90);save();
+      [55,82.4,110,164.8,220,329.6,440,659.2,880].forEach(function(f,k){tone(f,2.4,"sine",.1,k*.12);});
+      toast("Nine chairs, nine lines. The Gate has begun to carry yours.");
+      drawMap();updateHUD();renderVault();
+    });
+  }
+  bindPanel();
+}
+
+/* the gate */
+function renderGate(){
+  var d=D.gate,h='<div style="--c:'+d.color+'"><h2>'+esc(d.name)+'</h2><p class="sub">'+esc(d.sub)+'</p>'+bannerHTML("gate");
+  h+='<div class="sec"><h3>The Law, carved over the arch</h3><p style="color:var(--text);font-size:18px">'+esc(LAW)+'</p>'+(state.ninth?'<p style="color:var(--mint);margin-top:8px">'+esc(state.ninth)+'</p>':'')+'</div>';
+  if(state.sung&&!state.ninth){h+='<p class="sub" style="margin-top:12px">The arch hums a note. Somewhere below the canals, something is humming it back.</p>';}
+  h+=embedHTML(d);
+  if(!state.ended){
+    h+='<div class="dilemma"><p class="q">The Gate asks you the one thing it asks everyone. Who will grieve you? Name a person, a place, a pet, an idea, or leave it blank.</p><label for="griever" style="font-size:13px;color:var(--text3)">Your answer</label><input id="griever" class="field" maxlength="60" autocomplete="off" placeholder="Someone, something, or no one"><button class="btn" id="answer">Answer the Gate</button><p class="sub" style="font-size:13px;margin-top:8px">Your answer stays in this page and is never sent anywhere.</p></div>';
+  }else{
+    var a=state.ended.arch,v=state.v,chips="";
+    Object.keys(NAMES).forEach(function(k){chips+='<span class="chip">'+NAMES[k]+' '+v[k]+'</span>';});
+    h+='<div class="dilemma"><h3 style="font-size:13px;color:var(--text3);font-weight:500">The Gate has entered you in the ledger as</h3><div class="arch">'+esc(a.n)+'</div><p>'+esc(a.d)+'</p><div class="deltas">'+chips+'</div>';
+    h+='<p class="outcome">'+(state.ended.name?'Registered to grieve you: '+esc(state.ended.name)+'. The Law is satisfied.':'You named no one, so the city signs as your griever, and it takes the job seriously.')+'</p>';
+    if(state.routes.length){
+      var seen={},names=[];state.routes.forEach(function(r){if(!seen[r.l]){seen[r.l]=1;names.push(esc(r.l));}});
+      h+='<div class="sec"><h3>What your walk changed</h3><p>Because of you the city now has '+names.join(", ")+'.</p></div>';
+    }
+    h+='<p class="sub" style="margin-top:12px">'+shardCount()+' of 7 hidden lights found.'+(state.sung?' The verse is whole.':'')+'</p>';
+    h+='<div class="next"><button class="pill" id="redo">Change your answer</button><button class="pill" id="again">Start a new walk</button></div></div>';
+  }
+  h+='<div class="next">'+neighborButtons("gate")+'</div></div>';
+  var p=$("panel");p.innerHTML=h;
+  var ans=$("answer");
+  if(ans){ans.addEventListener("click",function(){state.ended={name:$("griever").value.trim().slice(0,60),arch:archetype()};save();renderGate();});
+    $("griever").addEventListener("keydown",function(ev){if(ev.key==="Enter"){ans.click();}});}
+  var redo=$("redo");if(redo){redo.addEventListener("click",function(){state.ended=null;save();renderGate();});}
+  var ag=$("again");if(ag){ag.addEventListener("click",resetAll);}
+  bindPanel();
+}
+function renderIntro(){
+  $("panel").innerHTML='<div style="--c:#19e68c"><h2>You have reached the edge of Anamnesis</h2><p class="sub">A city built where the river of forgetting was taught to run backward.</p>'
+   +'<div class="sec"><p>Seven districts wait, each with a soundtrack from Spotify, a myth, a resident, and one dilemma. This city answers back. Every choice opens a road, sends an echo into a neighbor, and changes the sky over the map. Each skyline also hides one light that isn\u2019t a window, and each light keeps its own rules.</p></div>'
+   +'<div class="sec"><h3>The Law, carved over the arch</h3><p style="color:var(--text)">'+esc(LAW)+'</p></div>'
+   +'<div class="next"><button class="btn" id="begin">Enter the Lumen Quarter</button></div></div>';
+  $("begin").addEventListener("click",function(){go("lumen");});
+}
+function resetAll(){
+  fadeOut();
+  state=fresh();save();
+  var b=$("hum");b.textContent="Ambient hum: off";b.classList.remove("on");b.setAttribute("aria-pressed","false");
+  loomMsg="";drawMap();updateHUD();renderIntro();
+}
+$("hum").addEventListener("click",toggleHum);
+$("reset").addEventListener("click",resetAll);
+drawMap();updateHUD();
+if(visitedCount()===0){renderIntro();}
+else{
+  if(state.at==="gate"&&!gateOpen()){state.at="lumen";}
+  if(state.at==="vault"&&!state.sung){state.at="lumen";}
+  if(state.at==="gate"){renderGate();}else if(state.at==="vault"){renderVault();}else{renderDistrict(state.at);}
+}
+</script>
+</body>
+</html>
