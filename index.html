@@ -135,7 +135,7 @@ footer{margin-top:32px;font-size:11px;color:var(--text3)}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .eighth{margin-top:16px;padding:16px;border-radius:12px;background:var(--card2);font-size:18px}
-</style>
+.listening-room{background:linear-gradient(120deg,#17241f,#1b2028);border:1px solid #7ee6c444;border-radius:16px;padding:18px;margin:0 0 24px}.listen-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}.listen-head small{color:#7ee6c4;letter-spacing:.16em;font-size:11px}.listen-head h2{font-size:20px}.listen-head p,.listening-room a{font-size:13px;color:var(--text2)}.listen-head label{display:grid;gap:4px;font-size:12px;color:var(--text2)}.listen-head select{max-width:100%;background:#20272c;color:var(--text);border:1px solid #7ee6c455;border-radius:8px;padding:8px;font:inherit}.listening-room a{display:inline-block;margin-top:5px}</style>
 </head>
 <body>
 <div class="app">
@@ -148,7 +148,7 @@ footer{margin-top:32px;font-size:11px;color:var(--text3)}
       <button class="pill" id="hum" aria-pressed="false">Ambient hum: off</button>
       <button class="pill" id="reset">Start over</button>
     </div>
-  </header>
+  </header><section class="listening-room" aria-label="Optional soundtrack player"><div class="listen-head"><div><small>ANAMNESIS / LISTENING ROOM</small><h2>Music for the journey</h2><p>Choose a track to listen to independently of your walk. Playback is optional and never affects choices, puzzles or progress.</p></div><label>Soundtrack<select id="listen-track"><option value="4ZknuVR2jOpMOcfwWpsuEr">An Ending (Ascent) by Brian Eno</option><option value="6GyFP1nfCDB8lbD2bG0Hq9">Midnight City by M83</option><option value="5kOlBd458e3QJ63H6Rd1oy">Open Eye Signal by Jon Hopkins</option><option value="5Hf2h59YLInKlic7ooWZVd">Roygbiv by Boards of Canada</option><option value="575blCgesVtCu0HEYaIcas">Blade Runner Blues by Vangelis</option><option value="4V0x90QcMh4ZxwHzEWOdtK">Feel It All Around by Washed Out</option><option value="2tpfPi4qSamU9EX5Q8FnNi">Pain by Boy Harsher</option><option value="2LD2gT7gwAurzdQDQtILds">Veridis Quo by Daft Punk</option></select></label></div><iframe id="listen-player" title="Spotify music player" src="https://open.spotify.com/embed/track/4ZknuVR2jOpMOcfwWpsuEr" width="100%" height="80" style="border:0;border-radius:12px" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><a id="listen-link" href="https://open.spotify.com/track/4ZknuVR2jOpMOcfwWpsuEr" target="_blank" rel="noopener">Open selected track in Spotify</a></section><script>(()=>{const picker=document.getElementById("listen-track"),player=document.getElementById("listen-player"),link=document.getElementById("listen-link");picker.addEventListener("change",()=>{player.src="https://open.spotify.com/embed/track/"+picker.value;link.href="https://open.spotify.com/track/"+picker.value})})();</script>
 
   <section class="hud" aria-label="Your walk so far">
     <div class="stat" style="--c:var(--m)"><div class="lbl"><span>Memory</span><span id="v-m">0</span></div><div class="bar"><i id="b-m"></i></div></div>
